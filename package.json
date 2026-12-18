@@ -1,0 +1,16 @@
+{
+  "name": "dishcalc",
+  "version": "1.0.0",
+  "private": true,
+  "description": "皿算：给细胞培养台边的离线铺板、传代与生长计算器。",
+  "license": "MIT",
+  "type": "commonjs",
+  "scripts": {
+    "test": "node --test tests/calc.test.cjs tests/site.test.cjs",
+    "check": "node --check src/calc.js && node --check src/app.js && node --check sw.js",
+    "package": "node scripts/package.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

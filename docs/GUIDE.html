@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="皿算 DishCalc 的公式、输入范围、假设与使用边界。">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f4efe2">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>公式与边界 · 皿算 DishCalc</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="docs.css">
+</head>
+<body>
+  <a class="skip-link" href="#content">跳到正文</a>
+
+  <header class="doc-header">
+    <a class="brand" href="../index.html" aria-label="皿算 DishCalc 首页">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="#173f42"/><circle cx="24" cy="24" r="15.5" fill="#f6b9a7"/><circle cx="24" cy="24" r="13" fill="none" stroke="#fff5e6" stroke-width="1.5" opacity=".7"/><circle cx="19" cy="20" r="2.7" fill="#0d6966"/><circle cx="28" cy="17" r="1.9" fill="#fff5e6"/><circle cx="30" cy="27" r="3.2" fill="#0d6966"/><circle cx="20" cy="30" r="2.1" fill="#173f42"/><circle cx="24.6" cy="23.5" r="1.2" fill="#fff5e6"/></svg>
+      <span class="brand-word">皿算</span>
+      <span class="brand-latin">DISHCALC</span>
+    </a>
+    <a class="back-link" href="../index.html#calculator">回到计算盘 <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <main class="doc-main" id="content">
+    <section class="doc-hero" aria-labelledby="docTitle">
+      <p class="eyebrow">BENCH NOTES · 计算口径</p>
+      <h1 id="docTitle">数字是算出来的，<br><em>边界要先说清楚。</em></h1>
+      <p class="lede">皿算只做算术，不替你决定接种密度、传代比例或换液方案，也不判断细胞状态。这一页把公式、单位、假设和不能回答的问题都摊开，方便你在移液前复核。</p>
+    </section>
+
+    <nav class="quick-nav" aria-label="本页目录">
+      <a href="#conventions"><span>00</span> 输入约定</a>
+      <a href="#seed"><span>01</span> 铺板配方</a>
+      <a href="#split"><span>02</span> 传代分装</a>
+      <a href="#growth"><span>03</span> 生长估算</a>
+      <a href="#privacy"><span>04</span> 保存与离线</a>
+    </nav>
+
+    <section class="doc-section doc-section--teal" id="conventions" aria-labelledby="convTitle">
+      <div class="section-head"><span class="section-no">00 / NOTES</span><h2 id="convTitle">读公式前，先统一口径</h2></div>
+      <p class="section-tag">Units · Inputs · Rounding</p>
+      <ul class="notes-list">
+        <li>浓度只用「个活细胞 / mL」；铺板每孔终体积用 µL；传代的整瓶体积用 mL；时间用小时 h。</li>
+        <li>计数要先按你自己的 SOP 换算成活细胞数。血球计数板格数、活率百分比、仪器原始读数不能不加换算就当成浓度填入。</li>
+        <li>输入框接受有限十进制数，<strong>不要加千分位逗号</strong>。界面结果可能带千分位，只是为了阅读。</li>
+        <li>中间计算保留 JavaScript 的全精度，只有展示文字会四舍五入。实际移液请按移液器最小分度、SOP 取整规则与校准结果决定最终取值。</li>
+        <li>每孔数、容器数必须为整数；可选字段留空与填 0 是两回事。界面会逐项标出超出允许范围或口径不成立的输入。</li>
+      </ul>
+      <div class="tag-row" aria-label="主要输入范围">
+        <span class="tag">加配余量 0–50%</span>
+        <span class="tag">孔数 1–1000</span>
+        <span class="tag">容器数 1–1000</span>
+        <span class="tag">传代 r：1.01–100</span>
+        <span class="tag">时间 0.1–1,000,000 h</span>
+      </div>
+    </section>
+
+    <section class="doc-section" id="seed" aria-labelledby="seedTitle">
+      <div class="section-head"><span class="section-no">01 / SEED</span><h2 id="seedTitle">铺板：先按下整套配方加配</h2></div>
+      <p class="section-tag">Target per well · Wells · Overage</p>
+      <p><code>T</code> 是每孔目标活细胞数，<code>W</code> 是要配制的孔数，<code>V</code> 是每孔终体积（µL），<code>C</code> 是悬液浓度（个/mL），<code>p</code> 是额外加配余量（%）。填 <code>10</code> 就是整套配方乘 <code>1.10</code>。</p>
+      <div class="formula-block">
+        <p class="line-label">Formula chain</p>
+<pre>加配系数　q = 1 + p / 100
+需配活细胞总数　N = T × W × q
+拟配总体积　V_total = V × W × q ÷ 1000　[mL]
+所需悬液体积　V_stock = N ÷ C　[mL]
+补加完全培养基　V_medium = V_total − V_stock　[mL]</pre>
+      </div>
+      <ul class="notes-list">
+        <li><strong>加配余量同时放大总细胞数和配制总体积</strong>，每孔目标 T 不变。多出来的是配液余量，不会进入孔里。</li>
+        <li>它<strong>不是实际损耗率</strong>。如果实际转移损耗是 <code>L%</code>，保留率的倒数是 <code>1 / (1 − L/100)</code>，口径不同，不能不加判断地把 L 填成 p。</li>
+        <li>可选的现有悬液体积 A（µL）换成 mL 后与 V_stock 比较：足够就显示预计剩余；不足就显示差额并警告。配方本身不被悄悄改写。</li>
+        <li>如果 V_stock 大于 V_total，说明按当前浓度配不出这个终体积，结果会无效并指出超过总体积，不会输出负的培养基体积。</li>
+      </ul>
+      <div class="example-box">
+        <strong>默认示例：6 孔，每孔 10,000 个、终体积 500 µL，加配 10%</strong>
+        <p>需配 <code>10000 × 6 × 1.10 = 66,000 个</code>；总体积 <code>500 × 6 × 1.10 ÷ 1000 = 3.3 mL</code>。</p>
+        <p>按 <code>1,000,000 个/mL</code> 需取悬液 <code>0.066 mL = 66 µL</code>，补完全培养基 <code>3.234 mL</code>。</p>
+        <p>若现有悬液 2000 µL（2 mL），足够，预计剩余约 <code>1.934 mL</code>。</p>
+      </div>
+    </section>
+
+    <section class="doc-section doc-section--coral" id="split" aria-labelledby="splitTitle">
+      <div class="section-head"><span class="section-no">02 / SPLIT</span><h2 id="splitTitle">传代：这里的 1 : r 是体积比</h2></div>
+      <p class="section-tag">One part old stock in r parts final volume</p>
+      <p><code>V</code> 是每个新容器终体积（mL），<code>F</code> 是新容器数，<code>r</code> 是界面 <code>1 : r</code> 的分母，<code>S</code> 是现有旧悬液体积（mL），<code>C</code> 是旧悬液浓度（个/mL）。</p>
+      <div class="formula-block">
+        <p class="line-label">Formula chain</p>
+<pre>每瓶旧悬液　V_old = V ÷ r　[mL]
+每瓶新鲜培养基　V_new = V − V_old　[mL]
+合计所需旧悬液　S_need = V_old × F　[mL]
+合计新鲜培养基　M_total = V_new × F　[mL]
+合计终体积　V_total = V × F　[mL]
+预计剩余旧悬液　S_left = S − S_need　[mL]
+每瓶接种细胞数 ≈ C × V_old　[个]</pre>
+      </div>
+      <ul class="notes-list">
+        <li>皿算把 <code>1 : 3</code> 定义为「3 份终体系里放 1 份旧悬液，再补 2 份新鲜培养基」。如果方案按细胞数或「1 份细胞加 r 份培养基」解释，请不要直接套用。</li>
+        <li>旧悬液是否足够按<strong>全部新容器的合计用量</strong>判断。需要量大于现有量时结果无效并列出两边的数值；恰好相等会允许计算，但警告实际操作应预留移液余量。</li>
+        <li>每瓶接种细胞数只是使用现有悬液浓度的估算，假设悬液混匀且浓度有代表性。它不校正活率、细胞结团或吸取偏差。</li>
+      </ul>
+      <div class="example-box">
+        <strong>默认示例：1 : 3，每瓶 5 mL，分 2 瓶，现有 6 mL</strong>
+        <p>每瓶旧悬液 <code>5 ÷ 3 = 1.667 mL</code>，每瓶补新鲜培养基 <code>3.333 mL</code>。</p>
+        <p>合计旧悬液 <code>3.333 mL</code>，合计新鲜培养基 <code>6.667 mL</code>，终体积合计 <code>10 mL</code>，预计剩余旧悬液约 <code>2.667 mL</code>。</p>
+        <p>按 <code>1,000,000 个/mL</code> 估算，每瓶约接种 <code>1,666,666.7 个</code>。</p>
+      </div>
+    </section>
+
+    <section class="doc-section" id="growth" aria-labelledby="growthTitle">
+      <div class="section-head"><span class="section-no">03 / GROWTH</span><h2 id="growthTitle">生长：它算的是区间表观值</h2></div>
+      <p class="section-tag">Fold · Population doublings · Doubling time</p>
+      <p><code>N₀</code> 是起始细胞数，<code>Nₜ</code> 是结束细胞数，<code>h</code> 是两次计数的实际间隔小时数。两次计数应来自同一容器或按同一口径换算。</p>
+      <div class="formula-block">
+        <p class="line-label">Formula chain</p>
+<pre>扩增倍数　fold = Nₜ ÷ N₀
+群体倍增次数　PD = log₂(fold)
+倍增时间　DT = h ÷ PD　[h]</pre>
+      </div>
+      <ul class="notes-list">
+        <li>默认示例 <code>100,000 → 800,000</code>、间隔 <code>48 h</code>：扩增 <code>8 ×</code>，<code>PD = log₂(8) = 3 次</code>，<code>DT = 48 ÷ 3 = 16 h</code>。</li>
+        <li>结束计数必须大于起始计数。等于时会说明没有净增长，低于起始值时说明不能按指数模型估算；不会返回负数、0 小时或无穷大。</li>
+        <li>非整数倍扩增仍用对数计算，显示会按界面精度四舍五入。</li>
+      </ul>
+      <div class="caveat"><strong>适用边界：</strong>只有近似指数生长、速率相对恒定、无明显细胞丢失或体积变化干扰、取样有代表性且间隔准确时，倍增时间才有解释意义。非指数期得到的只是表观值，不能据此判断细胞健康、污染或是否适合传代。</div>
+    </section>
+
+    <section class="doc-section doc-section--dark" id="privacy" aria-labelledby="privacyTitle">
+      <div class="section-head"><span class="section-no">04 / LOCAL ONLY</span><h2 id="privacyTitle">数字留在本机，离线也能复核</h2></div>
+      <p class="section-tag">Storage · Clipboard · Offline</p>
+      <ul class="notes-list">
+        <li>输入实时计算，停止改动约 0.16 秒后保存到浏览器的 localStorage（键名 dishcalc.state.v1），刷新仍在。清除站点数据即可清除这些记录。</li>
+        <li>没有账号、统计、远程字体或第三方脚本，CSP 将 connect-src 设为 none。输入与结果不会上传到任何服务器。</li>
+        <li>复制按钮只把当前模式的结果、公式要点、警告和底部提醒作为纯文本写入剪贴板，不含其他模式的输入或保存记录。</li>
+        <li>首次通过 HTTPS 或 localhost 加载后，Service Worker 会缓存同源页面与资源，断网后仍可重开计算器。外部 GitHub 链接不在离线缓存内。</li>
+        <li>这不是加密保险箱：与实验无关的个人身份信息、患者资料或未公开数据不应填入任何计算器字段。</li>
+      </ul>
+    </section>
+
+    <section class="doc-section" id="checklist" aria-labelledby="checkTitle">
+      <div class="section-head"><span class="section-no">05 / CHECK</span><h2 id="checkTitle">移液前，快速核对一遍</h2></div>
+      <p class="section-tag">A short bench checklist</p>
+      <ul class="notes-list">
+        <li>单位有没有混：浓度每 mL，铺板每孔体积 µL，传代整瓶体积 mL。</li>
+        <li>输入是活细胞数还是原始计数或带活率的读数？是否已按 SOP 换算？</li>
+        <li>加配余量作用在整套配方上，不是每孔目标；不要把它和实际损耗率混为一谈。</li>
+        <li>传代比例是不是本页定义的体积比；手头旧悬液是否覆盖所有新容器的合计用量；是否留了移液余量？</li>
+        <li>生长区间是否适合用指数模型解释，两次计数是否同口径、时间是否准确？</li>
+      </ul>
+      <div class="caveat"><strong>请记住：</strong>所有结果都是按输入和页面公式得到的算术估算，不替代实验室 SOP、试剂说明、仪器校准、实测复核与专业判断，也不构成医疗建议。</div>
+    </section>
+
+    <footer class="doc-footer">
+      <span>皿算 DishCalc · v1.0.0 · 公式透明，只在本机计算</span>
+      <span><a href="../index.html#calculator">返回计算器</a> · <a href="https://github.com/Lucia52100/dishcalc" target="_blank" rel="noopener noreferrer">GitHub 源码 ↗</a></span>
+    </footer>
+  </main>
+</body>
+</html>

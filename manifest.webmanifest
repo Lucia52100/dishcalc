@@ -1,0 +1,29 @@
+{
+  "id": "./",
+  "name": "皿算 DishCalc",
+  "short_name": "皿算",
+  "description": "给细胞培养台边的离线铺板、传代与倍增时间计算器。公式透明，只在本机计算。",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4efe2",
+  "theme_color": "#f4efe2",
+  "categories": ["utilities", "productivity", "education"],
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
