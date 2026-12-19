@@ -3,340 +3,379 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="皿算 DishCalc：面向细胞培养实验台的离线铺板、传代与生长计算工具。输入实测数值，获得可复核的配制体积、分步公式与模型适用边界。">
+  <meta name="description" content="皿算 DishCalc 是面向细胞培养实验台的离线计算工具：从实测值计算铺板配制体积、按 1 : r 体积比分装传代，以及扩增倍数、群体倍增次数与倍增时间，并显示公式步骤与模型适用边界。所有计算在本机完成。">
   <meta name="color-scheme" content="light">
-  <meta name="theme-color" content="#faf9f5">
+  <meta name="theme-color" content="#07383b">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <title>皿算 DishCalc｜细胞培养铺板、传代与生长计算</title>
+  <title>皿算 DishCalc｜细胞培养计算台：铺板、传代与生长估算</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <a class="skip-link" href="#calculator">跳到计算器</a>
-  <noscript><p class="noscript">皿算的计算都在当前浏览器完成，需要启用 JavaScript；页面不会上传任何输入。</p></noscript>
+  <a class="skip-link" href="#calculator">跳到培养计算工作台</a>
+  <noscript><p class="noscript">皿算的计算全部在当前浏览器完成，需要启用 JavaScript；页面不会上传任何输入。</p></noscript>
 
   <header class="site-header">
     <a class="brand" href="./" aria-label="皿算 DishCalc 首页">
-      <span class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 48 48" width="40" height="40"><circle cx="24" cy="24" r="21" fill="#173f42"/><circle cx="24" cy="24" r="15.5" fill="#f6b9a7"/><circle cx="24" cy="24" r="13" fill="none" stroke="#fff5e6" stroke-width="1.5" opacity=".7"/><circle cx="19" cy="20" r="2.7" fill="#0d6966"/><circle cx="28" cy="17" r="1.9" fill="#fff5e6"/><circle cx="30" cy="27" r="3.2" fill="#0d6966"/><circle cx="20" cy="30" r="2.1" fill="#173f42"/><circle cx="24.6" cy="23.5" r="1.2" fill="#fff5e6"/></svg>
-      </span>
+      <svg class="brand-mark" viewBox="0 0 48 48" width="40" height="40" aria-hidden="true" focusable="false">
+        <rect class="bm-tile" width="48" height="48" rx="9"/>
+        <circle class="bm-rim" cx="24" cy="24" r="16.2"/>
+        <circle class="bm-medium" cx="24" cy="24" r="12.3"/>
+        <path class="bm-glint" d="M14.4 20.2 A12.3 12.3 0 0 1 31.6 15.3"/>
+        <circle class="bm-colony" cx="20.1" cy="23.2" r="3.4"/>
+        <circle class="bm-aqua" cx="29.2" cy="19.4" r="2.1"/>
+        <circle class="bm-colony" cx="27.6" cy="29.1" r="4.1"/>
+        <circle class="bm-aqua" cx="19.7" cy="29.4" r="2.2"/>
+        <circle class="bm-core" cx="24.1" cy="25" r="1.4"/>
+      </svg>
       <span class="brand-word">皿算</span>
-      <span class="brand-latin">DISHCALC</span>
+      <span class="brand-latin">DishCalc</span>
     </a>
-    <span class="header-tagline">面向细胞培养实验台的离线计算与复核工具。</span>
-    <div class="header-links">
-      <span class="privacy-chip"><span class="status-dot" aria-hidden="true"></span>只在本机计算</span>
-      <a class="doc-link" href="docs/GUIDE.html">公式与边界 <span aria-hidden="true">↗</span></a>
+    <span class="header-tagline">细胞培养实验台 · 本地计算</span>
+    <div class="header-actions">
+      <span class="privacy-chip">只在本机计算</span>
+      <button class="intro-trigger" id="openIntro" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="introDialog">工具介绍</button>
+      <a class="doc-link" href="docs/GUIDE.html">公式与边界</a>
     </div>
   </header>
 
   <main>
-    <section class="hero" aria-labelledby="heroTitle">
-      <div class="hero-copy">
-        <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>LAB NOTE · 01</p>
-        <h1 id="heroTitle"><span class="hero-title-top">三类培养计算，</span><br><em>先把数值算清楚。</em></h1>
-        <p class="lede">从铺板配制、按体积比传代到群体倍增时间，输入实测数值，即可获得可复核的配制体积、分步公式与结果。所有计算都在当前浏览器完成，断网也能使用。</p>
-        <ul class="hero-points" aria-label="工具特点">
-          <li><span aria-hidden="true">01</span>三类常用计算</li>
-          <li><span aria-hidden="true">02</span>公式透明可复核</li>
-          <li><span aria-hidden="true">03</span>离线也能使用</li>
-        </ul>
-      </div>
-
-      <div class="hero-art" aria-hidden="true">
-        <div class="art-orbit orbit-one"></div>
-        <div class="art-orbit orbit-two"></div>
-        <svg class="dish-svg" viewBox="0 0 520 440" role="presentation">
-          <defs>
-            <linearGradient id="pipetteFill" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#7fc9be"/>
-              <stop offset="1" stop-color="#2a8079"/>
-            </linearGradient>
-            <radialGradient id="mediumFill" cx="38%" cy="34%" r="78%">
-              <stop offset="0" stop-color="#ffd1be"/>
-              <stop offset=".58" stop-color="#f4aa9e"/>
-              <stop offset="1" stop-color="#e88886"/>
-            </radialGradient>
-            <filter id="dishShadow" x="-30%" y="-30%" width="160%" height="180%">
-              <feDropShadow dx="0" dy="18" stdDeviation="16" flood-color="#173f42" flood-opacity=".2"/>
-            </filter>
-          </defs>
-          <ellipse cx="250" cy="404" rx="170" ry="20" fill="#173f42" opacity=".09"/>
-          <!-- petri dish base and rim -->
-          <g filter="url(#dishShadow)">
-            <circle cx="250" cy="255" r="162" fill="#fff8e9" stroke="#153a40" stroke-width="4"/>
-            <circle cx="250" cy="255" r="151" fill="url(#mediumFill)" stroke="#173f42" stroke-width="2" opacity=".98"/>
-            <circle cx="250" cy="255" r="139" fill="none" stroke="#fff8e9" stroke-width="2" opacity=".48"/>
-            <path d="M130 210 A133 133 0 0 1 242 124" fill="none" stroke="#fff8e9" stroke-width="7" stroke-linecap="round" opacity=".72"/>
-          </g>
-          <!-- stylised cells -->
-          <g class="dish-cells">
-            <g transform="translate(181 234)">
-              <circle r="21" fill="#fbd8c2" stroke="#113c41" stroke-width="3"/>
-              <circle cx="1" cy="-1" r="8" fill="#0f7370"/>
-              <circle cx="33" cy="24" r="15" fill="#0f7370" stroke="#113c41" stroke-width="2.5"/>
-              <circle cx="32" cy="22" r="3" fill="#8ad6c9"/>
-            </g>
-            <g transform="translate(244 186)">
-              <circle r="15" fill="#fff3dd" stroke="#113c41" stroke-width="3"/>
-              <circle cx="2" cy="-1" r="5" fill="#ee7f7e"/>
-              <circle cx="35" cy="-6" r="11" fill="#0d6d69"/>
-              <circle cx="33" cy="-8" r="2.5" fill="#8ad6c9"/>
-            </g>
-            <g transform="translate(304 233)">
-              <circle r="22" fill="#fbd8c2" stroke="#113c41" stroke-width="3"/>
-              <circle cx="-2" cy="1" r="8" fill="#0f7370"/>
-              <circle cx="27" cy="28" r="12" fill="#fff3dd" stroke="#113c41" stroke-width="2.5"/>
-              <circle cx="29" cy="27" r="3" fill="#ee7f7e"/>
-            </g>
-            <g transform="translate(257 280)">
-              <circle r="24" fill="#0f7370" stroke="#113c41" stroke-width="3"/>
-              <circle cx="-2" cy="-1" r="8" fill="#8ad6c9"/>
-              <circle cx="-49" cy="19" r="9" fill="#ee7f7e"/>
-              <circle cx="45" cy="-14" r="7" fill="#fff3dd"/>
-              <circle cx="5" cy="-54" r="8" fill="#fbd8c2" stroke="#113c41" stroke-width="2"/>
-              <circle cx="50" cy="37" r="8" fill="#0f7370"/>
-              <circle cx="5" cy="57" r="6" fill="#ee7f7e"/>
-              <circle cx="-48" cy="-23" r="5" fill="#fff3df"/>
-            </g>
-            <g fill="#0b5e5a" opacity=".8">
-              <circle cx="198" cy="288" r="3.5"/><circle cx="219" cy="307" r="2.5"/><circle cx="291" cy="170" r="3"/>
-              <circle cx="331" cy="196" r="2.5"/><circle cx="168" cy="258" r="2.5"/><circle cx="304" cy="292" r="2.2"/>
-            </g>
-          </g>
-          <!-- serological pipette -->
-          <g transform="rotate(-36 368 105)">
-            <rect x="305" y="70" width="17" height="151" rx="7" fill="#fff8e9" stroke="#173f42" stroke-width="3"/>
-            <rect x="308" y="115" width="11" height="103" rx="4" fill="url(#pipetteFill)"/>
-            <path d="M305 218 H322 L315 246 Q313.5 251 312 246 Z" fill="#fff8e9" stroke="#173f42" stroke-width="2.5" stroke-linejoin="round"/>
-            <g stroke="#173f42" stroke-width="1.6" opacity=".68">
-              <path d="M322 92 h-7"/><path d="M322 106 h-10"/><path d="M322 120 h-7"/><path d="M322 134 h-10"/><path d="M322 148 h-7"/>
-            </g>
-            <rect x="300" y="49" width="27" height="28" rx="6" fill="#f4bd66" stroke="#173f42" stroke-width="3"/>
-          </g>
-          <path d="M368 228 q7 11 0 16 q-8 -6 0 -16z" fill="#77c7bc" stroke="#173f42" stroke-width="2"/>
-          <!-- tiny sparkles -->
-          <g fill="#e7aa4c">
-            <path d="M91 143 l4 11 11 4 -11 4 -4 11 -4 -11 -11 -4 11 -4z"/>
-            <path d="M425 286 l2.5 7 7 2.5 -7 2.5 -2.5 7 -2.5 -7 -7 -2.5 7 -2.5z"/>
-            <circle cx="437" cy="130" r="5"/><circle cx="112" cy="327" r="4"/>
-          </g>
-        </svg>
-        <div class="art-badge badge-a"><span class="badge-label">SEED</span><strong>10,000</strong><span>个 / 孔</span></div>
-        <div class="art-badge badge-b"><span class="badge-label">SPLIT</span><strong>1 : 3</strong><span>先换算，再移液</span></div>
-        <div class="art-badge badge-c"><span class="badge-label">GROWTH</span><strong>PD 3.0</strong><span>48 h → 8×</span></div>
-        <div class="art-caption"><span aria-hidden="true">↳</span> 以实测浓度与目标体积计算，得到可直接复核的配制方案。</div>
-      </div>
+    <section class="page-head" aria-labelledby="pageTitle">
+      <h1 id="pageTitle">从实测值算出铺板配方、传代体积与倍增时间</h1>
+      <p class="lede">三类细胞培养计算集中在一个界面：输入每孔目标、悬液浓度或两次计数，即时得到可复核的配制体积、分装用量与群体倍增时间。所有算术都在当前浏览器完成，断网也能使用。</p>
     </section>
 
-    <section class="workspace" id="calculator" aria-labelledby="workspaceTitle">
-      <div class="workspace-heading">
-        <div>
-          <p class="section-kicker">CULTURE CALCULATIONS</p>
-          <h2 id="workspaceTitle">三类培养计算，一处完成。</h2>
+    <div class="bench-wrap">
+      <section class="bench" id="calculator" aria-label="细胞培养计算工作台">
+        <div class="bench-input">
+          <div class="mode-tabs" role="tablist" aria-label="选择计算类型">
+            <button class="mode-tab" id="tab-seed" type="button" role="tab" aria-selected="true" aria-controls="panel-seed" data-mode="seed">
+              <span class="tab-index">01</span>
+              <span class="tab-text"><strong>铺板</strong><small>Seed · 配制总量</small></span>
+            </button>
+            <button class="mode-tab" id="tab-split" type="button" role="tab" aria-selected="false" aria-controls="panel-split" data-mode="split" tabindex="-1">
+              <span class="tab-index">02</span>
+              <span class="tab-text"><strong>传代</strong><small>Split · 体积分装</small></span>
+            </button>
+            <button class="mode-tab" id="tab-growth" type="button" role="tab" aria-selected="false" aria-controls="panel-growth" data-mode="growth" tabindex="-1">
+              <span class="tab-index">03</span>
+              <span class="tab-text"><strong>生长</strong><small>Growth · 倍增估算</small></span>
+            </button>
+          </div>
+
+          <form class="input-panel" id="calcForm" novalidate aria-label="计算输入">
+            <div class="panel-topline">
+              <span class="panel-label">输入参数</span>
+              <span class="save-state" id="saveState" aria-live="polite">仅保存在本机</span>
+            </div>
+
+            <section class="mode-panel" id="panel-seed" role="tabpanel" aria-labelledby="tab-seed" data-mode="seed">
+              <div class="panel-intro">
+                <h3>铺板：计算整套配制总量</h3>
+                <p>区分每孔用量与整套用量，分别求出所需细胞悬液与完全培养基。</p>
+              </div>
+              <div class="field-grid">
+                <div class="field field--wide" data-field-wrap="targetPerWell">
+                  <label for="seed-targetPerWell">每孔目标活细胞数</label>
+                  <div class="input-shell"><input id="seed-targetPerWell" data-field="targetPerWell" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="seed-targetPerWell-help seed-targetPerWell-error"><span class="unit">个/孔</span></div>
+                  <p class="field-help" id="seed-targetPerWell-help">按活细胞计，填纯数字，例如 10000。</p>
+                  <p class="field-error" id="seed-targetPerWell-error" hidden></p>
+                </div>
+                <div class="field" data-field-wrap="wells">
+                  <label for="seed-wells">一共铺几孔</label>
+                  <div class="input-shell"><input id="seed-wells" data-field="wells" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" aria-describedby="seed-wells-help seed-wells-error"><span class="unit">孔</span></div>
+                  <p class="field-help" id="seed-wells-help">只算本次需要配制的孔。</p>
+                  <p class="field-error" id="seed-wells-error" hidden></p>
+                </div>
+                <div class="field" data-field-wrap="wellVolumeUl">
+                  <label for="seed-wellVolumeUl">每孔终体积</label>
+                  <div class="input-shell"><input id="seed-wellVolumeUl" data-field="wellVolumeUl" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="seed-wellVolumeUl-help seed-wellVolumeUl-error"><span class="unit">µL</span></div>
+                  <p class="field-help" id="seed-wellVolumeUl-help">加完悬液和培养基后的每孔总体积。</p>
+                  <p class="field-error" id="seed-wellVolumeUl-error" hidden></p>
+                </div>
+                <div class="field field--wide" data-field-wrap="stockConcentration">
+                  <label for="seed-stockConcentration">细胞悬液浓度</label>
+                  <div class="input-shell"><input id="seed-stockConcentration" data-field="stockConcentration" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="seed-stockConcentration-help seed-stockConcentration-error"><span class="unit">个/mL</span></div>
+                  <p class="field-help" id="seed-stockConcentration-help">计数后换算到每毫升的活细胞数，不是细胞总数。</p>
+                  <p class="field-error" id="seed-stockConcentration-error" hidden></p>
+                </div>
+                <div class="field" data-field-wrap="overagePercent">
+                  <label for="seed-overagePercent">额外加配余量</label>
+                  <div class="input-shell"><input id="seed-overagePercent" data-field="overagePercent" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="seed-overagePercent-help seed-overagePercent-error"><span class="unit">%</span></div>
+                  <p class="field-help" id="seed-overagePercent-help">整套配方多配的比例；填 10 即整套 × 1.10，属于加配余量，不是实际损耗率。</p>
+                  <p class="field-error" id="seed-overagePercent-error" hidden></p>
+                </div>
+                <div class="field" data-field-wrap="availableUl">
+                  <label for="seed-availableUl">现有悬液体积 <span class="optional">可选</span></label>
+                  <div class="input-shell"><input id="seed-availableUl" data-field="availableUl" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="seed-availableUl-help seed-availableUl-error"><span class="unit">µL</span></div>
+                  <p class="field-help" id="seed-availableUl-help">填写后检查是否够用；留空只看配方。</p>
+                  <p class="field-error" id="seed-availableUl-error" hidden></p>
+                </div>
+              </div>
+            </section>
+
+            <section class="mode-panel" id="panel-split" role="tabpanel" aria-labelledby="tab-split" data-mode="split" hidden>
+              <div class="panel-intro">
+                <h3>传代：按体积比拆分悬液</h3>
+                <p>将 1 : r 解释为体积比：r 份终体系中含 1 份旧悬液。</p>
+              </div>
+              <div class="field-grid">
+                <div class="field field--wide" data-field-wrap="stockConcentration">
+                  <label for="split-stockConcentration">现有悬液浓度</label>
+                  <div class="input-shell"><input id="split-stockConcentration" data-field="stockConcentration" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="split-stockConcentration-help split-stockConcentration-error"><span class="unit">个/mL</span></div>
+                  <p class="field-help" id="split-stockConcentration-help">用来估算每瓶接种细胞数，不影响分装体积。</p>
+                  <p class="field-error" id="split-stockConcentration-error" hidden></p>
+                </div>
+                <div class="field" data-field-wrap="stockVolumeMl">
+                  <label for="split-stockVolumeMl">现有旧悬液体积</label>
+                  <div class="input-shell"><input id="split-stockVolumeMl" data-field="stockVolumeMl" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="split-stockVolumeMl-help split-stockVolumeMl-error"><span class="unit">mL</span></div>
+                  <p class="field-help" id="split-stockVolumeMl-help">这一管或这一瓶里可吸取的总体积。</p>
+                  <p class="field-error" id="split-stockVolumeMl-error" hidden></p>
+                </div>
+                <div class="field" data-field-wrap="splitRatio">
+                  <label for="split-splitRatio">传代比例 <span class="ratio-prefix">1 :</span></label>
+                  <div class="input-shell"><input id="split-splitRatio" data-field="splitRatio" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="split-splitRatio-help split-splitRatio-error"><span class="unit">r</span></div>
+                  <p class="field-help" id="split-splitRatio-help">1:3 表示每 3 份终体系放 1 份旧液、补 2 份新培养基。</p>
+                  <p class="field-error" id="split-splitRatio-error" hidden></p>
+                </div>
+                <div class="field" data-field-wrap="volumePerFlaskMl">
+                  <label for="split-volumePerFlaskMl">每个新容器终体积</label>
+                  <div class="input-shell"><input id="split-volumePerFlaskMl" data-field="volumePerFlaskMl" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="split-volumePerFlaskMl-help split-volumePerFlaskMl-error"><span class="unit">mL</span></div>
+                  <p class="field-help" id="split-volumePerFlaskMl-help">旧液与新鲜培养基加在一起后的体积。</p>
+                  <p class="field-error" id="split-volumePerFlaskMl-error" hidden></p>
+                </div>
+                <div class="field" data-field-wrap="flasks">
+                  <label for="split-flasks">要分几个新容器</label>
+                  <div class="input-shell"><input id="split-flasks" data-field="flasks" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" aria-describedby="split-flasks-help split-flasks-error"><span class="unit">个</span></div>
+                  <p class="field-help" id="split-flasks-help">每个容器都按相同比例与终体积配制。</p>
+                  <p class="field-error" id="split-flasks-error" hidden></p>
+                </div>
+              </div>
+            </section>
+
+            <section class="mode-panel" id="panel-growth" role="tabpanel" aria-labelledby="tab-growth" data-mode="growth" hidden>
+              <div class="panel-intro">
+                <h3>生长：估算群体倍增时间</h3>
+                <p>根据两次同口径计数与实际间隔，计算扩增倍数、群体倍增次数和倍增时间。</p>
+              </div>
+              <div class="field-grid">
+                <div class="field" data-field-wrap="startCount">
+                  <label for="growth-startCount">起始细胞数 <span class="math-symbol">N₀</span></label>
+                  <div class="input-shell"><input id="growth-startCount" data-field="startCount" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="growth-startCount-help growth-startCount-error"><span class="unit">个</span></div>
+                  <p class="field-help" id="growth-startCount-help">接种后或开始计时那一刻的计数。</p>
+                  <p class="field-error" id="growth-startCount-error" hidden></p>
+                </div>
+                <div class="field" data-field-wrap="endCount">
+                  <label for="growth-endCount">结束细胞数 <span class="math-symbol">Nₜ</span></label>
+                  <div class="input-shell"><input id="growth-endCount" data-field="endCount" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="growth-endCount-help growth-endCount-error"><span class="unit">个</span></div>
+                  <p class="field-help" id="growth-endCount-help">与 N₀ 同容器或按同口径换算的计数。</p>
+                  <p class="field-error" id="growth-endCount-error" hidden></p>
+                </div>
+                <div class="field field--wide" data-field-wrap="hours">
+                  <label for="growth-hours">两次计数间隔</label>
+                  <div class="input-shell"><input id="growth-hours" data-field="hours" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="growth-hours-help growth-hours-error"><span class="unit">小时 h</span></div>
+                  <p class="field-help" id="growth-hours-help">例如 48 小时；填实际经过的时间，不是传代次数。</p>
+                  <p class="field-error" id="growth-hours-error" hidden></p>
+                </div>
+              </div>
+            </section>
+
+            <div class="form-footer">
+              <button class="text-button" id="resetMode" type="button"><span aria-hidden="true">↺</span> 恢复本组默认值</button>
+              <span class="form-footnote">支持小数，请勿输入千分位</span>
+            </div>
+          </form>
         </div>
-        <p class="workspace-note">输入仅保存在当前浏览器，刷新后仍可继续。<br>填写前请核对 <strong>µL / mL</strong> 等单位。</p>
-      </div>
 
-      <div class="mode-tabs" role="tablist" aria-label="选择计算类型">
-        <button class="mode-tab" id="tab-seed" type="button" role="tab" aria-selected="true" aria-controls="panel-seed" data-mode="seed">
-          <span class="tab-index">01</span><span><strong>铺板</strong><small>Seed</small></span>
-        </button>
-        <button class="mode-tab" id="tab-split" type="button" role="tab" aria-selected="false" aria-controls="panel-split" data-mode="split" tabindex="-1">
-          <span class="tab-index">02</span><span><strong>传代</strong><small>Split</small></span>
-        </button>
-        <button class="mode-tab" id="tab-growth" type="button" role="tab" aria-selected="false" aria-controls="panel-growth" data-mode="growth" tabindex="-1">
-          <span class="tab-index">03</span><span><strong>生长</strong><small>Growth</small></span>
-        </button>
-      </div>
-
-      <div class="workspace-grid">
-        <form class="input-card" id="calcForm" novalidate aria-label="计算输入">
-          <div class="card-topline">
-            <span>INPUT PARAMETERS</span>
-            <span class="save-state" id="saveState" aria-live="polite">只在本机计算</span>
-          </div>
-
-          <section class="mode-panel" id="panel-seed" role="tabpanel" aria-labelledby="tab-seed" data-mode="seed">
-            <div class="panel-intro">
-              <span class="panel-number">01</span>
-              <div><h3>铺板：计算配制总量</h3><p>区分每孔用量与总体用量，分别求出所需细胞悬液与完全培养基。</p></div>
-            </div>
-            <div class="field-grid">
-              <div class="field field--wide" data-field-wrap="targetPerWell">
-                <label for="seed-targetPerWell">每孔目标活细胞数</label>
-                <div class="input-shell"><input id="seed-targetPerWell" data-field="targetPerWell" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="seed-targetPerWell-help seed-targetPerWell-error"><span class="unit">个 / 孔</span></div>
-                <p class="field-help" id="seed-targetPerWell-help">按活细胞计，输入纯数字，例如 10000 个/孔。</p>
-                <p class="field-error" id="seed-targetPerWell-error" hidden></p>
-              </div>
-              <div class="field" data-field-wrap="wells">
-                <label for="seed-wells">一共铺几孔</label>
-                <div class="input-shell"><input id="seed-wells" data-field="wells" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" aria-describedby="seed-wells-help seed-wells-error"><span class="unit">孔</span></div>
-                <p class="field-help" id="seed-wells-help">只算需要配制的孔。</p>
-                <p class="field-error" id="seed-wells-error" hidden></p>
-              </div>
-              <div class="field" data-field-wrap="wellVolumeUl">
-                <label for="seed-wellVolumeUl">每孔终体积</label>
-                <div class="input-shell"><input id="seed-wellVolumeUl" data-field="wellVolumeUl" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="seed-wellVolumeUl-help seed-wellVolumeUl-error"><span class="unit">µL</span></div>
-                <p class="field-help" id="seed-wellVolumeUl-help">加完细胞和培养基后的总体积。</p>
-                <p class="field-error" id="seed-wellVolumeUl-error" hidden></p>
-              </div>
-              <div class="field field--wide" data-field-wrap="stockConcentration">
-                <label for="seed-stockConcentration">细胞悬液浓度</label>
-                <div class="input-shell"><input id="seed-stockConcentration" data-field="stockConcentration" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="seed-stockConcentration-help seed-stockConcentration-error"><span class="unit">个活细胞 / mL</span></div>
-                <p class="field-help" id="seed-stockConcentration-help">用你计数并换算到每毫升的浓度；不是“细胞总数”。</p>
-                <p class="field-error" id="seed-stockConcentration-error" hidden></p>
-              </div>
-              <div class="field" data-field-wrap="overagePercent">
-                <label for="seed-overagePercent">额外加配余量</label>
-                <div class="input-shell"><input id="seed-overagePercent" data-field="overagePercent" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="seed-overagePercent-help seed-overagePercent-error"><span class="unit">%</span></div>
-                <p class="field-help" id="seed-overagePercent-help">相对每孔目标多配多少；填 10 表示整套配方 × 1.10。它是加配余量，不是实际损耗率。</p>
-                <p class="field-error" id="seed-overagePercent-error" hidden></p>
-              </div>
-              <div class="field" data-field-wrap="availableUl">
-                <label for="seed-availableUl">现有悬液体积 <span class="optional">可选</span></label>
-                <div class="input-shell"><input id="seed-availableUl" data-field="availableUl" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="seed-availableUl-help seed-availableUl-error"><span class="unit">µL</span></div>
-                <p class="field-help" id="seed-availableUl-help">填了会检查够不够；留空只看配方。</p>
-                <p class="field-error" id="seed-availableUl-error" hidden></p>
-              </div>
-            </div>
-          </section>
-
-          <section class="mode-panel" id="panel-split" role="tabpanel" aria-labelledby="tab-split" data-mode="split" hidden>
-            <div class="panel-intro">
-              <span class="panel-number">02</span>
-              <div><h3>传代：按体积比拆分悬液</h3><p>将 1:r 解释为体积比：r 份终体系中含 1 份旧悬液。</p></div>
-            </div>
-            <div class="field-grid">
-              <div class="field field--wide" data-field-wrap="stockConcentration">
-                <label for="split-stockConcentration">现有悬液浓度</label>
-                <div class="input-shell"><input id="split-stockConcentration" data-field="stockConcentration" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="split-stockConcentration-help split-stockConcentration-error"><span class="unit">个活细胞 / mL</span></div>
-                <p class="field-help" id="split-stockConcentration-help">用来估算每瓶大概接种多少细胞，不影响分装体积。</p>
-                <p class="field-error" id="split-stockConcentration-error" hidden></p>
-              </div>
-              <div class="field" data-field-wrap="stockVolumeMl">
-                <label for="split-stockVolumeMl">现有旧悬液体积</label>
-                <div class="input-shell"><input id="split-stockVolumeMl" data-field="stockVolumeMl" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="split-stockVolumeMl-help split-stockVolumeMl-error"><span class="unit">mL</span></div>
-                <p class="field-help" id="split-stockVolumeMl-help">手头这一管／这一瓶里可供吸取的总体积。</p>
-                <p class="field-error" id="split-stockVolumeMl-error" hidden></p>
-              </div>
-              <div class="field" data-field-wrap="splitRatio">
-                <label for="split-splitRatio">传代比例 <span class="ratio-prefix">1 :</span></label>
-                <div class="input-shell"><input id="split-splitRatio" data-field="splitRatio" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="split-splitRatio-help split-splitRatio-error"><span class="unit">r</span></div>
-                <p class="field-help" id="split-splitRatio-help">1:3 → 每 3 份里 1 份旧液 + 2 份新培养基。</p>
-                <p class="field-error" id="split-splitRatio-error" hidden></p>
-              </div>
-              <div class="field" data-field-wrap="volumePerFlaskMl">
-                <label for="split-volumePerFlaskMl">每个新容器终体积</label>
-                <div class="input-shell"><input id="split-volumePerFlaskMl" data-field="volumePerFlaskMl" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="split-volumePerFlaskMl-help split-volumePerFlaskMl-error"><span class="unit">mL</span></div>
-                <p class="field-help" id="split-volumePerFlaskMl-help">旧液与新鲜培养基加在一起后的体积。</p>
-                <p class="field-error" id="split-volumePerFlaskMl-error" hidden></p>
-              </div>
-              <div class="field" data-field-wrap="flasks">
-                <label for="split-flasks">要分几个新容器</label>
-                <div class="input-shell"><input id="split-flasks" data-field="flasks" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" aria-describedby="split-flasks-help split-flasks-error"><span class="unit">个</span></div>
-                <p class="field-help" id="split-flasks-help">每个容器都按同样的比例和体积配。</p>
-                <p class="field-error" id="split-flasks-error" hidden></p>
-              </div>
-            </div>
-          </section>
-
-          <section class="mode-panel" id="panel-growth" role="tabpanel" aria-labelledby="tab-growth" data-mode="growth" hidden>
-            <div class="panel-intro">
-              <span class="panel-number">03</span>
-              <div><h3>生长：估算群体倍增时间</h3><p>根据两次同口径计数与实际间隔，计算扩增倍数、群体倍增次数和倍增时间。</p></div>
-            </div>
-            <div class="field-grid">
-              <div class="field" data-field-wrap="startCount">
-                <label for="growth-startCount">起始细胞数 <span class="math-symbol">N₀</span></label>
-                <div class="input-shell"><input id="growth-startCount" data-field="startCount" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="growth-startCount-help growth-startCount-error"><span class="unit">个</span></div>
-                <p class="field-help" id="growth-startCount-help">接种后或开始计时那一刻的计数。</p>
-                <p class="field-error" id="growth-startCount-error" hidden></p>
-              </div>
-              <div class="field" data-field-wrap="endCount">
-                <label for="growth-endCount">结束细胞数 <span class="math-symbol">Nₜ</span></label>
-                <div class="input-shell"><input id="growth-endCount" data-field="endCount" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="growth-endCount-help growth-endCount-error"><span class="unit">个</span></div>
-                <p class="field-help" id="growth-endCount-help">与 N₀ 同一容器／同口径换算得到的计数。</p>
-                <p class="field-error" id="growth-endCount-error" hidden></p>
-              </div>
-              <div class="field field--wide" data-field-wrap="hours">
-                <label for="growth-hours">两次计数间隔</label>
-                <div class="input-shell"><input id="growth-hours" data-field="hours" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="growth-hours-help growth-hours-error"><span class="unit">小时 h</span></div>
-                <p class="field-help" id="growth-hours-help">例如 48 小时；不是“传了几代”，而是实际经过的时间。</p>
-                <p class="field-error" id="growth-hours-error" hidden></p>
-              </div>
-            </div>
-          </section>
-
-          <div class="form-footer">
-            <button class="text-button" id="resetMode" type="button"><span aria-hidden="true">↺</span> 恢复本组默认数值</button>
-            <span class="form-footnote">数字不用加千分位 · 支持小数</span>
-          </div>
-        </form>
-
-        <aside class="result-card" id="resultCard" aria-live="polite" aria-atomic="false" aria-labelledby="resultHeadline">
+        <aside class="result-card" id="resultCard" data-mode="seed" data-state="ready" aria-live="polite" aria-atomic="false" aria-labelledby="resultHeadline">
           <div class="result-topline">
-            <span class="result-kicker"><span class="result-dot" aria-hidden="true"></span>培养计算 · RESULT</span>
-            <span class="result-status" id="resultStatus">算好了</span>
+            <span class="result-label">计算结果</span>
+            <span class="result-status" id="resultStatus">已按当前输入更新</span>
           </div>
-          <div class="result-heading">
-            <p class="result-mode" id="resultMode">铺板配方</p>
-            <h2 id="resultHeadline">正在准备计算…</h2>
-            <p class="result-subline" id="resultSubline">所有计算都在当前浏览器完成。</p>
+          <div class="result-head">
+            <div class="result-heading">
+              <p class="result-mode" id="resultMode">铺板配方</p>
+              <h2 id="resultHeadline">拟配 3.3 mL 总体系</h2>
+            </div>
+            <svg class="dish-reticle" viewBox="0 0 160 160" aria-hidden="true" focusable="false">
+              <circle class="ret-ticks" cx="80" cy="80" r="68" pathLength="120"/>
+              <circle class="ret-ring" cx="80" cy="80" r="58"/>
+              <circle class="ret-dish" cx="80" cy="80" r="48"/>
+              <circle class="ret-inner" cx="80" cy="80" r="38"/>
+              <path class="ret-glint" d="M43.5 67.5 A43.5 43.5 0 0 1 78.2 33.7"/>
+              <g class="ret-mode ret-seed">
+                <circle class="ret-coral" cx="66.5" cy="69.5" r="7"/>
+                <circle class="ret-aqua-f" cx="92" cy="62.5" r="4.5"/>
+                <circle class="ret-coral" cx="92.5" cy="91" r="8.5"/>
+                <circle class="ret-aqua-f" cx="68.5" cy="93" r="5"/>
+                <circle class="ret-soft" cx="80" cy="80" r="3"/>
+                <circle class="ret-coral" cx="56" cy="85" r="3"/>
+                <circle class="ret-aqua-f" cx="103" cy="78" r="2.7"/>
+              </g>
+              <g class="ret-mode ret-split">
+                <path class="ret-divider" d="M80 36 V124 M80 80 L112 63"/>
+                <circle class="ret-coral" cx="66" cy="59" r="3.5"/>
+                <circle class="ret-coral" cx="68" cy="99" r="4.5"/>
+                <circle class="ret-coral" cx="56" cy="80" r="3"/>
+                <circle class="ret-aqua-f" cx="94" cy="48" r="3"/>
+                <circle class="ret-aqua-f" cx="94" cy="100" r="4.5"/>
+                <circle class="ret-aqua-f" cx="102" cy="93" r="2.6"/>
+              </g>
+              <g class="ret-mode ret-growth">
+                <circle class="ret-ringf" cx="80" cy="80" r="11"/>
+                <circle class="ret-ringf" cx="80" cy="80" r="24"/>
+                <circle class="ret-ringf" cx="80" cy="80" r="36"/>
+                <circle class="ret-coral" cx="80" cy="80" r="5"/>
+                <circle class="ret-aqua-f" cx="103" cy="68" r="3"/>
+                <circle class="ret-aqua-f" cx="54" cy="74" r="3"/>
+                <circle class="ret-aqua-f" cx="80" cy="44" r="2.6"/>
+              </g>
+            </svg>
+          </div>
+          <p class="result-subline" id="resultSubline">所有计算都在当前浏览器完成。</p>
+
+          <div class="result-actions">
+            <button class="copy-button" id="copyResult" type="button">
+              <svg class="copy-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><rect x="5" y="5" width="8" height="9" rx="1.5"/><path d="M3 11 V3.5 A1.5 1.5 0 0 1 4.5 2 H11"/></svg>
+              复制本次计算结果
+            </button>
+            <span class="copy-hint">只复制当前模式的结果与公式要点，不含输入记录。</span>
           </div>
 
           <div class="error-box" id="errorBox" role="alert" hidden>
-            <h3><span aria-hidden="true">!</span> 请核对以下输入项</h3>
+            <h3><span aria-hidden="true">!</span>请核对以下输入项</h3>
             <ul id="errorList"></ul>
           </div>
 
           <div class="result-content" id="resultContent"></div>
-
           <div class="warning-list" id="warningList" hidden></div>
 
           <details class="steps-panel" id="stepsPanel">
             <summary><span>查看计算步骤</span><span class="summary-hint">公式与代入过程</span></summary>
             <ol class="steps-list" id="stepsList"></ol>
           </details>
-
-          <div class="result-actions">
-            <button class="copy-button" id="copyResult" type="button"><span aria-hidden="true">▣</span> 复制本次计算结果</button>
-            <span class="copy-hint">只复制本次配方和结果，不含输入记录。</span>
-          </div>
         </aside>
-      </div>
+      </section>
+    </div>
 
-      <div class="bench-notes" aria-labelledby="notesTitle">
-        <div class="notes-title">
-          <p class="section-kicker">NOTES &amp; BOUNDARIES</p>
-          <h2 id="notesTitle">实验记录旁的三个提示</h2>
-        </div>
-        <div class="notes-grid">
-          <article class="note-card">
-            <span class="note-no">01</span>
-            <h3>先核对单位，再读取结果</h3>
-            <p>浓度是每 mL 的活细胞数；铺板每孔体积用 µL，传代终体积用 mL。<strong>额外加配余量</strong>会同时放大需取细胞数和拟配总体积，不改变每孔目标；它不是实际损耗率，实际损耗 L% 的倍数是 1/(1−L/100)。</p>
-          </article>
-          <article class="note-card note-card--coral">
-            <span class="note-no">02</span>
-            <h3>1 : r 表示体积比</h3>
-            <p>皿算把 1:3 定义为“3 份终体系里放 1 份旧悬液、补 2 份新鲜培养基”。如果你的方案按细胞数或别的惯例定义，请不要直接套用。</p>
-          </article>
-          <article class="note-card note-card--yellow">
-            <span class="note-no">03</span>
-            <h3>生长估算有适用条件</h3>
-            <p>只有近似指数生长、速率恒定、无明显细胞丢失且取样有代表性时，倍增时间才有解释意义。这里不评价细胞健康；全部结果只是算术估算，不替代实验室 SOP、试剂说明与实测复核，也不构成医疗建议。</p>
-          </article>
-        </div>
+    <section class="bench-notes" aria-labelledby="notesTitle">
+      <div class="notes-head">
+        <h2 id="notesTitle">计算口径与适用边界</h2>
+        <a href="docs/GUIDE.html">完整公式、范围与核对清单</a>
+      </div>
+      <div class="notes-grid">
+        <article class="note">
+          <span class="note-no">01</span>
+          <h3>先核对单位，再读取结果</h3>
+          <p>浓度按每 mL 活细胞数计；铺板每孔体积用 µL，传代容器体积用 mL。<strong>额外加配余量</strong>会同时放大需配细胞数与拟配总体积，不改变每孔目标；它不是实际损耗率，实际损耗 L% 对应倍数为 1/(1−L/100)。</p>
+        </article>
+        <article class="note">
+          <span class="note-no">02</span>
+          <h3>1 : r 表示体积比</h3>
+          <p>r 份终体系里放 1 份旧悬液、补 r − 1 份新鲜培养基。若所在实验室按细胞数或其他惯例定义比例，请不要直接套用本工具。</p>
+        </article>
+        <article class="note">
+          <span class="note-no">03</span>
+          <h3>生长估算对应近似指数区间</h3>
+          <p>只有近似指数生长、速率相对恒定、无明显细胞丢失且取样有代表性时，倍增时间才有解释意义。它不评价细胞健康或污染；所有结果均为算术估算，不替代实验室 SOP、试剂说明与实测复核，也不构成医疗建议。</p>
+        </article>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
-    <div><span class="footer-brand">皿算 <span>DISHCALC</span></span><span>面向细胞培养实验台的离线计算工具 · v1.0.0</span></div>
-    <div class="footer-links"><a href="docs/GUIDE.html">公式、假设与边界</a><a href="https://github.com/Lucia52100/dishcalc" target="_blank" rel="noopener noreferrer">源代码 ↗</a></div>
+    <div class="footer-brandline"><span class="footer-brand">皿算 DishCalc</span><span>细胞培养计算台 · v1.0.0 · 仅在本机计算</span></div>
+    <div class="footer-links"><a href="docs/GUIDE.html">公式、假设与边界</a><a href="https://github.com/Lucia52100/dishcalc" target="_blank" rel="noopener noreferrer">源代码</a></div>
   </footer>
+
+  <dialog class="intro-dialog" id="introDialog" role="dialog" aria-labelledby="introTitle" aria-describedby="introSummary" aria-modal="true">
+    <div class="intro-sheet">
+      <header class="intro-head">
+        <div>
+          <p class="intro-label">工具介绍</p>
+          <h2 id="introTitle">皿算：细胞培养计算台的用途、公式与适用边界</h2>
+        </div>
+        <button class="intro-close" id="closeIntro" type="button" aria-label="关闭工具介绍" autofocus>关闭 <span aria-hidden="true">×</span></button>
+      </header>
+      <p class="intro-summary" id="introSummary">皿算提供铺板配制、传代分装与生长估算三类离线计算。下面列出各项用途、默认示例、公式、假设与边界，便于在移液前逐项复核。</p>
+      <div class="intro-body">
+        <nav class="intro-nav" aria-label="工具介绍目录">
+          <a href="#intro-use">工具用途</a>
+          <a href="#intro-examples">默认示例</a>
+          <a href="#intro-formulas">计算公式</a>
+          <a href="#intro-bounds">假设与适用边界</a>
+          <a href="#intro-local">保存与离线</a>
+        </nav>
+        <div class="intro-sections">
+          <section class="intro-section" id="intro-use" aria-labelledby="introUseTitle">
+            <h3 id="introUseTitle">工具用途</h3>
+            <p>皿算把三类常用细胞培养台边计算放在一个界面里，输入即算，无需提交。每项结果都附带公式代入步骤与适用边界，用于移液前核对；它不是电子实验记录本，也不替你决定接种密度、传代比例或换液方案。</p>
+            <ul>
+              <li><strong>铺板配制：</strong>按每孔目标活细胞数、孔数、每孔终体积、悬液浓度与额外加配余量，求所需活细胞总数、悬液体积与补加完全培养基体积；可选填现有悬液体积，核对是否够用。</li>
+              <li><strong>传代分装：</strong>按 <code>1 : r</code> 体积比求每瓶旧悬液、每瓶新鲜培养基、合计用量与预计剩余，并按现有浓度估算每瓶接种细胞数。</li>
+              <li><strong>生长估算：</strong>由两次同口径计数与实际间隔小时数，求扩增倍数、群体倍增次数 <code>PD</code> 与倍增时间 <code>DT</code>。</li>
+            </ul>
+          </section>
+
+          <section class="intro-section" id="intro-examples" aria-labelledby="introExamplesTitle">
+            <h3 id="introExamplesTitle">默认示例</h3>
+            <ul>
+              <li><strong>铺板：</strong>每孔目标 10,000 个、6 孔、每孔终体积 500 µL、悬液 1,000,000 个/mL、加配余量 10%、现有悬液 2000 µL。需配 66,000 个活细胞，拟配总体积 3.3 mL；取细胞悬液 0.066 mL（66 µL），补加完全培养基 3.234 mL；现有悬液足够，预计剩余约 1.934 mL。</li>
+              <li><strong>传代：</strong><code>1 : 3</code>、每瓶 5 mL、2 个新容器、现有旧悬液 6 mL、浓度 1,000,000 个/mL。每瓶取旧悬液 1.667 mL（5 ÷ 3），每瓶补新鲜培养基 3.333 mL；合计旧悬液 3.333 mL、新鲜培养基 6.667 mL、终体积 10 mL，预计剩余约 2.667 mL，每瓶约接种 1,666,666.7 个。</li>
+              <li><strong>生长：</strong>100,000 → 800,000，间隔 48 h。扩增 8 倍，群体倍增 <code>log₂(8) = 3</code> 次，倍增时间 <code>48 ÷ 3 = 16 h</code>。</li>
+            </ul>
+          </section>
+
+          <section class="intro-section" id="intro-formulas" aria-labelledby="introFormulasTitle">
+            <h3 id="introFormulasTitle">计算公式</h3>
+            <p><strong>铺板：</strong>T 为每孔目标活细胞数，W 为孔数，V 为每孔终体积（µL），C 为悬液浓度（个/mL），p 为额外加配余量（%）。</p>
+            <p class="intro-formula">加配系数　q = 1 + p / 100
+总需活细胞　N = T × W × q
+拟配总体积　V_total = V × W × q ÷ 1000　[mL]
+所需悬液　V_stock = N ÷ C　[mL]
+补加培养基　V_medium = V_total − V_stock　[mL]</p>
+            <p><strong>传代：</strong>V 为每个新容器终体积（mL），r 为界面 1 : r 的分母，F 为新容器数，S 为现有旧悬液体积（mL），C 为悬液浓度（个/mL）。</p>
+            <p class="intro-formula">每瓶旧悬液　V_old = V ÷ r　[mL]
+每瓶新鲜培养基　V_new = V − V_old　[mL]
+合计旧悬液　S_need = V_old × F　[mL]
+合计新鲜培养基　M_total = V_new × F　[mL]
+每瓶接种细胞数 ≈ C × V_old　[个]</p>
+            <p><strong>生长：</strong>N₀ 为起始细胞数，Nₜ 为结束细胞数，h 为两次计数的实际间隔小时数。</p>
+            <p class="intro-formula">扩增倍数　fold = Nₜ ÷ N₀
+群体倍增次数　PD = log₂(fold)
+倍增时间　DT = h ÷ PD　[h]</p>
+          </section>
+
+          <section class="intro-section" id="intro-bounds" aria-labelledby="introBoundsTitle">
+            <h3 id="introBoundsTitle">假设与适用边界</h3>
+            <ul>
+              <li><strong>单位与输入：</strong>浓度只用「个活细胞 / mL」；铺板每孔终体积用 µL，传代整瓶终体积用 mL，时间用小时 h。输入有限十进制数，不要加千分位逗号；每孔数与容器数必须为整数。计数须先按本实验室 SOP 换算成活细胞数，原始格数、活率或仪器读数不能直接填入浓度栏。</li>
+              <li><strong>额外加配余量：</strong>同时放大总细胞数和拟配总体积，不改变每孔目标，多余部分不进孔。它是加配余量，不是实际损耗率；若实际转移损耗为 <code>L%</code>，保留率的倒数是 <code>1 / (1 − L/100)</code>，口径不同，不可直接混用。</li>
+              <li><strong>传代比例：</strong><code>1 : r</code> 按体积比定义，即 r 份终体系中放 1 份旧悬液、补 r − 1 份新鲜培养基。按细胞数或「1 份细胞加 r 份培养基」等其他惯例定义的比例不能直接套用。每瓶接种细胞数只是按现有浓度、混匀且具代表性时的估算，不校正活率、结团或吸取偏差。</li>
+              <li><strong>生长模型：</strong>仅适用于近似指数增长区间，即速率相对恒定、无明显细胞丢失或体积变化干扰、取样有代表性且两次计数同口径、间隔准确的情况。非指数期得到的只是表观值，不能据此判断细胞健康、污染或是否适合传代。</li>
+              <li><strong>无效状态与范围：</strong>若按当前浓度取悬液超过拟配总体积、旧悬液不足以覆盖全部新容器的合计需求，或结束计数不大于起始计数，结果会明确判为无效并说明原因，不输出负体积、负时间或无穷大。允许范围、取整与完整核对清单见离线指南。</li>
+              <li><strong>责任边界：</strong>所有结果都是按输入与页面公式得到的算术估算，不替代实验室 SOP、细胞库与试剂说明、仪器校准、实测复核和专业判断，也不构成医疗建议或临床决策依据。</li>
+            </ul>
+          </section>
+
+          <section class="intro-section" id="intro-local" aria-labelledby="introLocalTitle">
+            <h3 id="introLocalTitle">只保存在本机，断网也能复核</h3>
+            <ul>
+              <li>输入默认仅保存在本机：改动停止约 0.16 秒后写入当前浏览器的 <code>localStorage</code>（键名 <code>dishcalc.state.v1</code>），刷新或重开仍在；清除站点数据即可清除。</li>
+              <li>页面没有账号、统计脚本、远程字体或第三方脚本，内容安全策略把 <code>connect-src</code> 设为 <code>none</code>，输入不会上传。</li>
+              <li>复制按钮只把当前模式的结果、公式要点与提醒写入系统剪贴板，不含其他模式的输入。</li>
+              <li>首次经 HTTPS 或 localhost 加载后，Service Worker 会缓存应用与指南，断网后仍可计算和阅读；外部源代码链接需要联网。</li>
+            </ul>
+          </section>
+        </div>
+      </div>
+      <footer class="intro-foot">
+        <a class="intro-guide-link" href="docs/GUIDE.html">打开完整指南：范围、假设与核对清单</a>
+        <button class="intro-done" id="closeIntroBottom" type="button">关闭并返回计算</button>
+      </footer>
+    </div>
+  </dialog>
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden>
     <span id="toastText"></span><button id="toastAction" type="button" hidden></button>

@@ -2,15 +2,15 @@
   "id": "./",
   "name": "皿算 DishCalc",
   "short_name": "皿算",
-  "description": "面向细胞培养实验台的离线计算工具，支持铺板配制、传代分装与生长估算。公式透明，全程本机计算。",
+  "description": "面向细胞培养实验台的离线计算工具，覆盖铺板配制、传代分装与生长估算。公式公开，计算全程在本机完成。",
   "lang": "zh-CN",
   "dir": "ltr",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#f4efe2",
-  "theme_color": "#f4efe2",
+  "background_color": "#eaf2f0",
+  "theme_color": "#07383b",
   "categories": ["utilities", "productivity", "education"],
   "icons": [
     {

@@ -12,16 +12,16 @@
 
   const META = {
     seed: {
-      modeLabel: '铺板配方 · SEED',
-      invalidHeadline: '这些输入还拼不出配方',
+      modeLabel: '铺板配方',
+      invalidHeadline: '当前输入无法得到有效配方',
     },
     split: {
-      modeLabel: '传代分装 · SPLIT',
-      invalidHeadline: '这些输入还不能分装',
+      modeLabel: '传代分装',
+      invalidHeadline: '当前输入无法完成分装计算',
     },
     growth: {
-      modeLabel: '生长估算 · GROWTH',
-      invalidHeadline: '这组数据还算不出倍增时间',
+      modeLabel: '生长估算',
+      invalidHeadline: '当前数据无法估算倍增时间',
     },
   };
 
@@ -47,6 +47,10 @@
   const toast = $('toast');
   const toastText = $('toastText');
   const toastAction = $('toastAction');
+  const openIntro = $('openIntro');
+  const introDialog = $('introDialog');
+  const closeIntro = $('closeIntro');
+  const closeIntroBottom = $('closeIntroBottom');
 
   let state = loadState();
   let activeMode = state.mode;
@@ -55,6 +59,7 @@
   let toastTimer = null;
   let toastUndo = null;
   let storageWorks = true;
+  let introReturnFocus = null;
 
   function freshState() {
     const values = {};
@@ -175,7 +180,7 @@
     }
 
     const headline = v.available && !v.available.sufficient
-      ? '配方数量自洽，但悬液还差 ' + engine.formatVolume(v.available.shortfallMl)
+      ? '配方自洽，现有悬液还差 ' + engine.formatVolume(v.available.shortfallMl)
       : '拟配 ' + engine.formatVolume(v.totalFinalVolumeMl) + ' 总体系';
     const subline = '细胞悬液 ' + engine.formatVolumePair(v.stockVolumeMl) + ' + 完全培养基 ' +
       engine.formatVolume(v.mediumVolumeMl) + '。每孔仍按 ' + engine.formatCells(v.targetPerWell) + '、' +
@@ -270,10 +275,10 @@
   function renderInvalid(result) {
     const meta = META[activeMode];
     resultCard.dataset.state = 'invalid';
-    resultStatus.textContent = '还要核对';
+    resultStatus.textContent = '需要核对输入';
     resultMode.textContent = meta.modeLabel;
     resultHeadline.textContent = meta.invalidHeadline;
-    resultSubline.textContent = '先改好输入卡里标出的项目；结果和公式会随输入更新。';
+    resultSubline.textContent = '请先修正标出的输入项；修正后结果与公式会自动更新。';
     resultContent.replaceChildren();
     errorList.replaceChildren();
     const entries = Object.entries(result.errors || {});
@@ -302,7 +307,7 @@
 
     const limitedStock = activeMode === 'seed' && result.values.available && !result.values.available.sufficient;
     resultCard.dataset.state = limitedStock ? 'attention' : 'ready';
-    resultStatus.textContent = limitedStock ? '悬液不足' : '算好了 · 核对单位';
+    resultStatus.textContent = limitedStock ? '悬液不足' : '已按当前输入更新';
     resultMode.textContent = meta.modeLabel;
     resultHeadline.textContent = view.headline;
     resultSubline.textContent = view.subline;
@@ -318,6 +323,7 @@
   function render() {
     const result = engine.calculate(activeMode, state.values[activeMode]);
     lastResult = result;
+    resultCard.dataset.mode = activeMode;
     clearFieldErrors();
     if (!result.ok) renderInvalid(result);
     else renderValid(result);
@@ -377,6 +383,7 @@
     let copied = false;
     try { copied = document.execCommand('copy'); } catch (error) { copied = false; }
     proxy.remove();
+    copyResult.focus({ preventScroll: true });
     return copied;
   }
 
@@ -394,7 +401,7 @@
     } else {
       copied = copyWithFallback(text);
     }
-    showToast(copied ? '计算纸条已复制，可以贴进实验记录。' : '复制没有成功，请手动选中结果文字。');
+    showToast(copied ? '计算结果已复制为纯文本，可粘贴到实验记录。' : '复制没有成功，请手动选中结果文字。');
   }
 
   function resetCurrentMode() {
@@ -410,6 +417,89 @@
       render();
       saveNow();
       showToast('已撤销，恢复刚才的数值。');
+    });
+  }
+
+  function introIsOpen() {
+    return Boolean(introDialog && introDialog.hasAttribute('open'));
+  }
+
+  function openIntroDialog() {
+    if (!introDialog || !openIntro || introIsOpen()) return;
+    introReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : openIntro;
+    document.documentElement.classList.add('dialog-open');
+    openIntro.setAttribute('aria-expanded', 'true');
+    if (typeof introDialog.showModal === 'function') {
+      if (!introDialog.open) introDialog.showModal();
+    } else {
+      introDialog.setAttribute('open', '');
+    }
+    if (closeIntro) closeIntro.focus();
+  }
+
+  function finishIntroClose() {
+    if (!introDialog || introIsOpen()) return;
+    const wasMarked = document.documentElement.classList.contains('dialog-open');
+    const wasExpanded = Boolean(openIntro && openIntro.getAttribute('aria-expanded') === 'true');
+    document.documentElement.classList.remove('dialog-open');
+    if (openIntro) openIntro.setAttribute('aria-expanded', 'false');
+    // The native close event arrives separately; only the first pass restores focus.
+    if (!wasMarked && !wasExpanded) return;
+    const target = introReturnFocus && introReturnFocus !== document.body && document.contains(introReturnFocus)
+      ? introReturnFocus
+      : openIntro;
+    introReturnFocus = null;
+    if (target && typeof target.focus === 'function') target.focus({ preventScroll: true });
+  }
+
+  function closeIntroDialog() {
+    if (!introDialog || !introIsOpen()) return;
+    if (typeof introDialog.close === 'function' && introDialog.open) {
+      introDialog.close();
+    } else {
+      introDialog.removeAttribute('open');
+    }
+    finishIntroClose();
+  }
+
+  function setupIntroDialog() {
+    if (!introDialog || !openIntro || !closeIntro) return;
+    openIntro.addEventListener('click', openIntroDialog);
+    closeIntro.addEventListener('click', closeIntroDialog);
+    if (closeIntroBottom) closeIntroBottom.addEventListener('click', closeIntroDialog);
+    introDialog.addEventListener('close', finishIntroClose);
+    introDialog.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      closeIntroDialog();
+    });
+    introDialog.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && introIsOpen()) {
+        event.preventDefault();
+        closeIntroDialog();
+        return;
+      }
+      if (event.key === 'Tab' && introIsOpen()) {
+        const focusable = Array.from(introDialog.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'))
+          .filter((element) => element.tabIndex >= 0 && element.getClientRects().length > 0);
+        if (!focusable.length) {
+          event.preventDefault();
+          return;
+        }
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        const active = document.activeElement;
+        // Native modal dialogs can let focus visit the document between ends; keep it inside explicitly.
+        if (event.shiftKey && (active === first || active === introDialog || !introDialog.contains(active))) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && (active === last || active === introDialog || !introDialog.contains(active))) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    });
+    introDialog.addEventListener('click', (event) => {
+      if (event.target === introDialog) closeIntroDialog();
     });
   }
 
@@ -433,6 +523,7 @@
     });
     copyResult.addEventListener('click', copyRecipe);
     resetMode.addEventListener('click', resetCurrentMode);
+    setupIntroDialog();
     toastAction.addEventListener('click', () => {
       const action = toastUndo;
       hideToast();
