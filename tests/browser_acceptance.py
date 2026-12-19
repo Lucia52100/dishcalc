@@ -26,9 +26,9 @@ ROOT = Path(__file__).resolve().parent.parent
 HOST = "127.0.0.1"
 PORT = 8813
 BASE = f"http://{HOST}:{PORT}/"
-NEW_SW_VERSION = "dishcalc-v1.0.2-lab-bench"
+NEW_SW_VERSION = "dishcalc-v1.1.0-lab-bench"
 NEW_CACHE = "dishcalc-shell-" + NEW_SW_VERSION
-OLD_SW_VERSION = "dishcalc-v1.0.1-r2"
+OLD_SW_VERSION = "dishcalc-v1.0.2-lab-bench"
 OLD_CACHE = "dishcalc-shell-" + OLD_SW_VERSION
 
 

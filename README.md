@@ -66,7 +66,7 @@
 - 所有计算在浏览器内完成，没有后端；输入不会上传，页面不加载远程脚本、远程字体或统计工具。CSP 把 `connect-src` 设为 `none`。
 - 输入按模式保存在当前浏览器的 `localStorage`（`dishcalc.state.v1`），停止改动约 0.16 秒后写入；损坏的保存值会回退到默认示例。重置只恢复当前模式默认值，并支持一次撤销。
 - 复制按钮只写入当前模式的结果、公式要点与警告的纯文本，不包含其他模式输入。输入框内容不会作为 HTML 注入页面。
-- `sw.js` 在首次在线加载后预缓存应用壳与指南，采用缓存优先策略；断网后仍可打开页面、计算并阅读指南。缓存版本已升级为 `dishcalc-v1.0.2-lab-bench`，激活时会清理旧的 `dishcalc-shell-*` 缓存，并从离线壳中移除已不用的衬线字体。
+- `sw.js` 在首次在线加载后预缓存应用壳与指南，采用缓存优先策略；断网后仍可打开页面、计算并阅读指南。缓存版本已升级为 `dishcalc-v1.1.0-lab-bench`，激活时会清理旧的 `dishcalc-shell-*` 缓存，并从离线壳中移除已不用的衬线字体。
 - 本地存储不是保险箱，请勿填入患者资料、个人身份信息或未公开数据。
 
 ## 本地运行
@@ -81,7 +81,7 @@ npx serve -l 8766 .
 
 打开 `http://127.0.0.1:8766/`。Service Worker 与剪贴板能力需要安全上下文，`localhost`、`127.0.0.1` 或 HTTPS 均可；直接双击 `index.html` 时计算仍可用，但没有 Service Worker 离线能力。
 
-项目的 GitHub Pages 地址为 <https://lucia52100.github.io/dishcalc/>，实际可用版本以该地址部署的内容为准。
+项目的 GitHub Pages 地址为 <https://lucia52100.github.io/dishcalc/>；对应离线发布包见 [DishCalc v1.1.0](https://github.com/Lucia52100/dishcalc/releases/tag/v1.1.0)。
 
 ## 验证与打包
 

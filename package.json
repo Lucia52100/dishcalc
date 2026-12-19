@@ -1,6 +1,6 @@
 {
   "name": "dishcalc",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "皿算 DishCalc — 面向细胞培养实验台的离线计算器，支持铺板配制、传代分装与生长估算；公式公开，在本机完成计算。",
   "license": "MIT",

@@ -1,7 +1,7 @@
 /* DishCalc 皿算 — offline app-shell service worker. No push, sync, or analytics. */
 'use strict';
 
-const VERSION = 'dishcalc-v1.0.2-lab-bench';
+const VERSION = 'dishcalc-v1.1.0-lab-bench';
 const CACHE_NAME = 'dishcalc-shell-' + VERSION;
 const APP_SHELL = [
   './',

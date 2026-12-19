@@ -118,8 +118,8 @@ test('PWA 清单、包信息与新主题和定位一致', () => {
 
 test('Service Worker 缓存版本已更新并清理旧壳，不再预缓存衬线字体', () => {
   const sw = read('sw.js');
-  assert.ok(sw.includes("const VERSION = 'dishcalc-v1.0.2-lab-bench';"), 'SW VERSION 应升级');
-  assert.ok(!sw.includes('dishcalc-v1.0.1-r2'), 'SW 不应保留旧版本号');
+  assert.ok(sw.includes("const VERSION = 'dishcalc-v1.1.0-lab-bench';"), 'SW VERSION 应升级');
+  assert.ok(!sw.includes('dishcalc-v1.0.2-lab-bench'), 'SW 不应保留旧版本号');
   assert.ok(!sw.includes('noto-serif-sc.woff2'), '未使用的衬线字体应移出离线壳');
   assert.ok(sw.includes('noto-sans-sc.woff2'), '正文中文字体仍在离线壳内');
   assert.ok(sw.includes('caches.delete(key)'));
