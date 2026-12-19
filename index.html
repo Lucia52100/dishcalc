@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="皿算 DishCalc：给细胞培养台边的离线铺板、传代与倍增时间计算器。公式透明，只在本机计算。">
+  <meta name="description" content="皿算 DishCalc：面向细胞培养实验台的离线铺板、传代与生长计算工具。输入实测数值，获得可复核的配制体积、分步公式与模型适用边界。">
   <meta name="color-scheme" content="light">
-  <meta name="theme-color" content="#f4efe4">
+  <meta name="theme-color" content="#faf9f5">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <title>皿算 · 把这一次培养，算清楚再动手</title>
+  <title>皿算 DishCalc｜细胞培养铺板、传代与生长计算</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="styles.css">
@@ -24,7 +24,7 @@
       <span class="brand-word">皿算</span>
       <span class="brand-latin">DISHCALC</span>
     </a>
-    <span class="header-tagline">给培养台边的你，少按一次计算器。</span>
+    <span class="header-tagline">面向细胞培养实验台的离线计算与复核工具。</span>
     <div class="header-links">
       <span class="privacy-chip"><span class="status-dot" aria-hidden="true"></span>只在本机计算</span>
       <a class="doc-link" href="docs/GUIDE.html">公式与边界 <span aria-hidden="true">↗</span></a>
@@ -34,13 +34,13 @@
   <main>
     <section class="hero" aria-labelledby="heroTitle">
       <div class="hero-copy">
-        <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>BENCH NOTE · 001</p>
-        <h1 id="heroTitle"><span class="hero-title-top">铺板、传代、看生长，</span><br><em>先把数算明白。</em></h1>
-        <p class="lede">要补多少培养基、1:3 到底吸多少旧悬液、这批细胞长得快不快——把实测数填进来，皿算把体积和公式一步步摊开给你看。</p>
+        <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>LAB NOTE · 01</p>
+        <h1 id="heroTitle"><span class="hero-title-top">三类培养计算，</span><br><em>先把数值算清楚。</em></h1>
+        <p class="lede">从铺板配制、按体积比传代到群体倍增时间，输入实测数值，即可获得可复核的配制体积、分步公式与结果。所有计算都在当前浏览器完成，断网也能使用。</p>
         <ul class="hero-points" aria-label="工具特点">
-          <li><span aria-hidden="true">01</span>三类台边计算</li>
+          <li><span aria-hidden="true">01</span>三类常用计算</li>
           <li><span aria-hidden="true">02</span>公式透明可复核</li>
-          <li><span aria-hidden="true">03</span>断网也能用</li>
+          <li><span aria-hidden="true">03</span>离线也能使用</li>
         </ul>
       </div>
 
@@ -126,17 +126,17 @@
         <div class="art-badge badge-a"><span class="badge-label">SEED</span><strong>10,000</strong><span>个 / 孔</span></div>
         <div class="art-badge badge-b"><span class="badge-label">SPLIT</span><strong>1 : 3</strong><span>先换算，再移液</span></div>
         <div class="art-badge badge-c"><span class="badge-label">GROWTH</span><strong>PD 3.0</strong><span>48 h → 8×</span></div>
-        <div class="art-caption"><span aria-hidden="true">↳</span> 实测浓度 × 目标体积，才会有自己的配方。</div>
+        <div class="art-caption"><span aria-hidden="true">↳</span> 以实测浓度与目标体积计算，得到可直接复核的配制方案。</div>
       </div>
     </section>
 
     <section class="workspace" id="calculator" aria-labelledby="workspaceTitle">
       <div class="workspace-heading">
         <div>
-          <p class="section-kicker">CALCULATION BENCH</p>
-          <h2 id="workspaceTitle">今天要算哪一件？</h2>
+          <p class="section-kicker">CULTURE CALCULATIONS</p>
+          <h2 id="workspaceTitle">三类培养计算，一处完成。</h2>
         </div>
-        <p class="workspace-note">输入只保存在这个浏览器里，刷新还在。<br>带 <strong>µL / mL</strong> 的地方，先看清单位再填。</p>
+        <p class="workspace-note">输入仅保存在当前浏览器，刷新后仍可继续。<br>填写前请核对 <strong>µL / mL</strong> 等单位。</p>
       </div>
 
       <div class="mode-tabs" role="tablist" aria-label="选择计算类型">
@@ -154,14 +154,14 @@
       <div class="workspace-grid">
         <form class="input-card" id="calcForm" novalidate aria-label="计算输入">
           <div class="card-topline">
-            <span>YOUR NUMBERS</span>
+            <span>INPUT PARAMETERS</span>
             <span class="save-state" id="saveState" aria-live="polite">只在本机计算</span>
           </div>
 
           <section class="mode-panel" id="panel-seed" role="tabpanel" aria-labelledby="tab-seed" data-mode="seed">
             <div class="panel-intro">
               <span class="panel-number">01</span>
-              <div><h3>这次要铺多少？</h3><p>先分清“每孔”与“总共”，再把悬液和培养基拆开。</p></div>
+              <div><h3>铺板：计算配制总量</h3><p>区分每孔用量与总体用量，分别求出所需细胞悬液与完全培养基。</p></div>
             </div>
             <div class="field-grid">
               <div class="field field--wide" data-field-wrap="targetPerWell">
@@ -206,7 +206,7 @@
           <section class="mode-panel" id="panel-split" role="tabpanel" aria-labelledby="tab-split" data-mode="split" hidden>
             <div class="panel-intro">
               <span class="panel-number">02</span>
-              <div><h3>这一瓶，怎么分成几瓶？</h3><p>按体积比解释 1:r：r 份终体系里放 1 份旧悬液。</p></div>
+              <div><h3>传代：按体积比拆分悬液</h3><p>将 1:r 解释为体积比：r 份终体系中含 1 份旧悬液。</p></div>
             </div>
             <div class="field-grid">
               <div class="field field--wide" data-field-wrap="stockConcentration">
@@ -245,7 +245,7 @@
           <section class="mode-panel" id="panel-growth" role="tabpanel" aria-labelledby="tab-growth" data-mode="growth" hidden>
             <div class="panel-intro">
               <span class="panel-number">03</span>
-              <div><h3>这批细胞，长得快不快？</h3><p>用同一口径的两次计数，估算扩增倍数、群体倍增次数与倍增时间。</p></div>
+              <div><h3>生长：估算群体倍增时间</h3><p>根据两次同口径计数与实际间隔，计算扩增倍数、群体倍增次数和倍增时间。</p></div>
             </div>
             <div class="field-grid">
               <div class="field" data-field-wrap="startCount">
@@ -277,7 +277,7 @@
 
         <aside class="result-card" id="resultCard" aria-live="polite" aria-atomic="false" aria-labelledby="resultHeadline">
           <div class="result-topline">
-            <span class="result-kicker"><span class="result-dot" aria-hidden="true"></span>计算盘 · RESULT</span>
+            <span class="result-kicker"><span class="result-dot" aria-hidden="true"></span>培养计算 · RESULT</span>
             <span class="result-status" id="resultStatus">算好了</span>
           </div>
           <div class="result-heading">
@@ -287,7 +287,7 @@
           </div>
 
           <div class="error-box" id="errorBox" role="alert" hidden>
-            <h3><span aria-hidden="true">!</span> 先别移液，这几项还要核对</h3>
+            <h3><span aria-hidden="true">!</span> 请核对以下输入项</h3>
             <ul id="errorList"></ul>
           </div>
 
@@ -296,12 +296,12 @@
           <div class="warning-list" id="warningList" hidden></div>
 
           <details class="steps-panel" id="stepsPanel">
-            <summary><span>把公式摊开看</span><span class="summary-hint">每一步都写出来</span></summary>
+            <summary><span>查看计算步骤</span><span class="summary-hint">公式与代入过程</span></summary>
             <ol class="steps-list" id="stepsList"></ol>
           </details>
 
           <div class="result-actions">
-            <button class="copy-button" id="copyResult" type="button"><span aria-hidden="true">▣</span> 复制这张计算纸条</button>
+            <button class="copy-button" id="copyResult" type="button"><span aria-hidden="true">▣</span> 复制本次计算结果</button>
             <span class="copy-hint">只复制本次配方和结果，不含输入记录。</span>
           </div>
         </aside>
@@ -309,23 +309,23 @@
 
       <div class="bench-notes" aria-labelledby="notesTitle">
         <div class="notes-title">
-          <p class="section-kicker">BENCH MARGINS</p>
-          <h2 id="notesTitle">台边三条小提醒</h2>
+          <p class="section-kicker">NOTES &amp; BOUNDARIES</p>
+          <h2 id="notesTitle">实验记录旁的三个提示</h2>
         </div>
         <div class="notes-grid">
           <article class="note-card">
             <span class="note-no">01</span>
-            <h3>先核对单位，再看数字</h3>
+            <h3>先核对单位，再读取结果</h3>
             <p>浓度是每 mL 的活细胞数；铺板每孔体积用 µL，传代终体积用 mL。<strong>额外加配余量</strong>会同时放大需取细胞数和拟配总体积，不改变每孔目标；它不是实际损耗率，实际损耗 L% 的倍数是 1/(1−L/100)。</p>
           </article>
           <article class="note-card note-card--coral">
             <span class="note-no">02</span>
-            <h3>1 : r 在这里是体积比</h3>
+            <h3>1 : r 表示体积比</h3>
             <p>皿算把 1:3 定义为“3 份终体系里放 1 份旧悬液、补 2 份新鲜培养基”。如果你的方案按细胞数或别的惯例定义，请不要直接套用。</p>
           </article>
           <article class="note-card note-card--yellow">
             <span class="note-no">03</span>
-            <h3>公式只回答它擅长的</h3>
+            <h3>生长估算有适用条件</h3>
             <p>只有近似指数生长、速率恒定、无明显细胞丢失且取样有代表性时，倍增时间才有解释意义。这里不评价细胞健康；全部结果只是算术估算，不替代实验室 SOP、试剂说明与实测复核，也不构成医疗建议。</p>
           </article>
         </div>
@@ -334,7 +334,7 @@
   </main>
 
   <footer class="site-footer">
-    <div><span class="footer-brand">皿算 <span>DISHCALC</span></span><span>给细胞培养台边的离线小工具 · v1.0.0</span></div>
+    <div><span class="footer-brand">皿算 <span>DISHCALC</span></span><span>面向细胞培养实验台的离线计算工具 · v1.0.0</span></div>
     <div class="footer-links"><a href="docs/GUIDE.html">公式、假设与边界</a><a href="https://github.com/Lucia52100/dishcalc" target="_blank" rel="noopener noreferrer">源代码 ↗</a></div>
   </footer>
 

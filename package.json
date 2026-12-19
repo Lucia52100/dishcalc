@@ -2,7 +2,7 @@
   "name": "dishcalc",
   "version": "1.0.0",
   "private": true,
-  "description": "皿算：给细胞培养台边的离线铺板、传代与生长计算器。",
+  "description": "皿算 DishCalc — 面向细胞培养实验台的离线计算工具，支持铺板配制、传代分装与生长估算。",
   "license": "MIT",
   "type": "commonjs",
   "scripts": {

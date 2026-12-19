@@ -2,7 +2,7 @@
   "id": "./",
   "name": "皿算 DishCalc",
   "short_name": "皿算",
-  "description": "给细胞培养台边的离线铺板、传代与倍增时间计算器。公式透明，只在本机计算。",
+  "description": "面向细胞培养实验台的离线计算工具，支持铺板配制、传代分装与生长估算。公式透明，全程本机计算。",
   "lang": "zh-CN",
   "dir": "ltr",
   "start_url": "./",
